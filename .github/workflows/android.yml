@@ -81,17 +81,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-36
-            build-tools;36.0.0
+        uses: android-actions/setup-android@v4
 
-      - name: Accept Android SDK licenses
+      - name: Install Android SDK platform and build tools
         shell: bash
         run: |
-          sdkmanager --licenses < <(yes)
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install Gradle 8.14.4
         shell: bash
@@ -116,6 +111,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/elbasha-signing"
           KEYSTORE_PATH="$RUNNER_TEMP/elbasha-signing/elbasha-debug.keystore"
+
           if [[ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" && -n "$ANDROID_DEBUG_KEYSTORE_PASSWORD" ]]; then
             printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
             STORE_PASSWORD="$ANDROID_DEBUG_KEYSTORE_PASSWORD"
@@ -129,10 +125,13 @@ jobs:
               -keypass "$STORE_PASSWORD" \
               -dname "CN=ELBASHA GAMES Debug,O=ELBASHA GAMES,C=EG" \
               -keyalg RSA -keysize 2048 -validity 10000
+
             echo "::warning::Stable signing secrets are not configured. This APK uses a temporary debug key; Google Sign-In will need its SHA fingerprint registered and the stable key configured for future updates."
           fi
+
           echo "ANDROID_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
           echo "ANDROID_DEBUG_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+
           keytool -list -v -keystore "$KEYSTORE_PATH" \
             -storepass "$STORE_PASSWORD" -alias elbasha-debug \
             | grep -E 'SHA1:|SHA256:'
