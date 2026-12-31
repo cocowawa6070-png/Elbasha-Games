@@ -64,10 +64,10 @@ jobs:
           path: |
             ${{ steps.locate_project.outputs.project_dir }}/app/src/main/assets/player_portraits
             ${{ steps.locate_project.outputs.project_dir }}/tools/.portrait_http_cache
-          key: elbasha-portrait-pack-v2-${{ hashFiles('elbasha_games_android.zip') }}-${{ github.run_id }}
+          key: elbasha-portrait-pack-v3-${{ hashFiles('elbasha_games_android.zip') }}-${{ github.run_id }}
           restore-keys: |
-            elbasha-portrait-pack-v2-${{ hashFiles('elbasha_games_android.zip') }}-
-            elbasha-portrait-pack-v2-
+            elbasha-portrait-pack-v3-${{ hashFiles('elbasha_games_android.zip') }}-
+            elbasha-portrait-pack-v3-
 
       - name: Test portrait downloader rate-limit handling
         working-directory: ${{ steps.locate_project.outputs.project_dir }}
@@ -86,7 +86,7 @@ jobs:
           path: |
             ${{ steps.locate_project.outputs.project_dir }}/app/src/main/assets/player_portraits
             ${{ steps.locate_project.outputs.project_dir }}/tools/.portrait_http_cache
-          key: elbasha-portrait-pack-v2-${{ hashFiles('elbasha_games_android.zip') }}-${{ github.run_id }}
+          key: elbasha-portrait-pack-v3-${{ hashFiles('elbasha_games_android.zip') }}-${{ github.run_id }}
 
       - name: Validate Supabase public key configuration
         shell: bash
